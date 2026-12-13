@@ -402,6 +402,32 @@ class TestBloch:
         self.plot_point_test(fig_test, copy.deepcopy(point_kws))
         self.plot_point_ref(fig_ref, copy.deepcopy(point_kws))
 
+    def test_view_change_is_applied_on_render(self):
+        pytest.importorskip("matplotlib")
+        from matplotlib.figure import Figure
+
+        fig = Figure()
+        axes = fig.add_subplot(projection="3d")
+        bloch = Bloch(fig=fig, axes=axes)
+        bloch.render()
+        assert (axes.azim, axes.elev) == (-60, 30)
+
+        bloch.view = [30, 10]
+        bloch.render()
+        assert (axes.azim, axes.elev) == (30, 10)
+
+    def test_mouse_rotation_kept_without_view_change(self):
+        pytest.importorskip("matplotlib")
+        from matplotlib.figure import Figure
+
+        fig = Figure()
+        axes = fig.add_subplot(projection="3d")
+        bloch = Bloch(fig=fig, axes=axes)
+        bloch.render()
+        axes.view_init(azim=10, elev=5)  # as if the user dragged the plot
+        bloch.render()
+        assert (axes.azim, axes.elev) == (10, 5)
+
     def test_point_errors_meth(self):
         with pytest.raises(ValueError) as err:
             b = Bloch()

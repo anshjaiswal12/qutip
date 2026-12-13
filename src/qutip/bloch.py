@@ -112,6 +112,8 @@ class Bloch:
                  background=False):
         # Figure and axes
         self.fig = fig
+        # View angles last applied to the axes, see render()
+        self._applied_view = None
         self._ext_fig = fig is not None
         self.axes = axes
         # Background axes, default = False
@@ -747,6 +749,12 @@ class Bloch:
         # Clearing the axes is horrifically slow and loses a lot of the
         # axes state, but matplotlib doesn't seem to provide a better way
         # to redraw Axes3D. :/
+        # Apply the view only when it has changed since the last render, so
+        # that rotations made interactively are kept.
+        if self._applied_view != list(self.view):
+            self.axes.view_init(azim=self.view[0], elev=self.view[1])
+            self._applied_view = list(self.view)
+
         self.axes.clear()
         self.axes.grid(False)
         if self.background:
